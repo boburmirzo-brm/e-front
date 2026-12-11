@@ -13,7 +13,7 @@ export const Header = () => {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
         <Link to={routes.shop} className="flex items-center gap-2 font-semibold">
           <ShoppingBagIcon className="size-5" />
-          <span className={user ? 'max-sm:sr-only' : undefined}>Mini Shop</span>
+          <span className={user ? 'max-sm:sr-only' : undefined}>Mini Shop.</span>
         </Link>
         {!isPending && (
           <nav className="flex items-center gap-1 sm:gap-2">
