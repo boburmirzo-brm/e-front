@@ -1,0 +1,20 @@
+# Production: docker compose -f docker-compose.prod.yml up -d --build --wait
+# The server's nginx sends /api and /uploads straight to the backend
+# (deploy/shop.sunami.uz.conf), so this container only serves the site.
+name: mini-shop-frontend
+
+services:
+  frontend:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Keep 127.0.0.1: ports published by Docker bypass ufw.
+      - '127.0.0.1:${FRONTEND_PORT:-8090}:8080'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
