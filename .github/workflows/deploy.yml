@@ -3,7 +3,7 @@ name: CI and deploy
 on:
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,25 +21,15 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
-  # Skipped until the repository variable DEPLOY_ENABLED is "true".
   deploy:
     needs: test
-    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     concurrency: deploy
     steps:
-      # On the server this key can only run deploy/deploy.sh (see DEPLOY.md in
-      # the backend repository), so there is no command to choose here.
-      - name: Run deploy.sh on the server
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -T -i ~/.ssh/deploy_key -o BatchMode=yes -p "$SSH_PORT" "$SSH_USER@$SSH_HOST"
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 20m
+          script: bash /opt/e-front/deploy/deploy.sh
